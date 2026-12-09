@@ -1,0 +1,25 @@
+name: CI-CD
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+  test:
+    needs: build
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d
+      - run: curl -f --retry 20 --retry-delay 3 --retry-all-errors http://localhost:8082/api/v1/people
+  deploy:
+    needs: test
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d
+      - run: docker compose ps

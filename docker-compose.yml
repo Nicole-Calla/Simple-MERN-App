@@ -1,0 +1,30 @@
+name: mern
+services:
+  mongo:
+    image: mongo:4.4
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongo", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+  backend:
+    build: .
+    environment:
+      MONGO_URI: mongodb://mongo:27017/people
+    ports:
+      - "3000:3000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+  frontend:
+    build: ./client
+    ports:
+      - "8082:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+volumes:
+  mongodata:
